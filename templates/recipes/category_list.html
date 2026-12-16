@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Подборки{% endblock %}
+{% block content %}
+<h1 class="mb-3">Подборки по категориям</h1>
+<div class="row row-cards">
+  {% for item in items %}
+  <div class="col-12 col-sm-6 col-lg-4">
+    <a class="card card-link" href="{% url 'recipe_list' %}?category={{ item.category.id }}">
+      <div class="card-body">
+        <h3 class="card-title">{{ item.category.name }}</h3>
+        <div class="text-secondary">Рецептов: {{ item.count }}</div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">Категорий пока нет. Администратор может добавить их в админке.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
