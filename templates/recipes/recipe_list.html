@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Каталог рецептов{% endblock %}
+{% block content %}
+<h1 class="mb-3">Каталог рецептов</h1>
+
+<form method="get" class="card card-body mb-4">
+  <div class="row g-2">
+    <div class="col-12 col-md-5">
+      <input class="form-control" type="search" name="q" value="{{ q }}"
+             placeholder="Поиск по названию, ингредиентам, способу приготовления">
+    </div>
+    <div class="col-6 col-md-3">
+      <select class="form-select" name="category">
+        <option value="">Все категории</option>
+        {% for category in categories %}
+        <option value="{{ category.id }}" {% if category_id == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select class="form-select" name="ingredient">
+        <option value="">Любой ингредиент</option>
+        {% for ingredient in all_ingredients %}
+        <option value="{{ ingredient.id }}" {% if ingredient_id == ingredient.id|stringformat:"s" %}selected{% endif %}>{{ ingredient.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+      <button class="btn btn-primary flex-fill" type="submit">Найти</button>
+      <a class="btn btn-outline-secondary" href="{% url 'recipe_list' %}">Сброс</a>
+    </div>
+  </div>
+</form>
+
+<p class="text-secondary">Найдено рецептов: {{ total }}{% if total > 24 %} (показаны первые 24){% endif %}</p>
+
+<div class="row row-cards">
+  {% for recipe in recipes %}
+    {% include 'components/recipe_card.html' with recipe=recipe %}
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">Ничего не найдено. Измените запрос или сбросьте фильтры.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

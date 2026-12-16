@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<script src="{% static 'vendor/tabler/libs/apexcharts/dist/apexcharts.min.js' %}"></script>
+<h1 class="mb-3">Дашборд администратора</h1>
+<div class="row row-cards mb-3">
+  {% include 'components/stat_card.html' with title='Рецептов' value=recipes_count %}
+  {% include 'components/stat_card.html' with title='Пользователей' value=users_count %}
+  {% include 'components/stat_card.html' with title='Отзывов' value=reviews_count %}
+  {% include 'components/stat_card.html' with title='В избранном' value=favorites_count %}
+</div>
+<div class="row row-cards">
+  {% include 'components/bar_chart.html' with title='Рецепты по категориям' chart_id='chart-categories' labels=category_names values=category_counts %}
+  {% include 'components/donut_chart.html' with title='Распределение оценок' chart_id='chart-ratings' labels=rating_names values=rating_counts %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<h1 class="mb-1">Профиль: {{ user.username }}</h1>
+<p class="text-secondary">{% if user.is_staff %}Администратор{% else %}Пользователь{% endif %}</p>
+
+<h2>Мои рецепты</h2>
+<div class="row row-cards mb-4">
+  {% for recipe in my_recipes %}
+    {% include 'components/recipe_card.html' with recipe=recipe %}
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">Вы ещё не добавляли рецепты. <a href="{% url 'recipe_create' %}">Добавить первый</a></div></div>
+  {% endfor %}
+</div>
+
+<h2>Любимые рецепты</h2>
+<div class="row row-cards mb-4">
+  {% for favorite in favorites %}
+    {% include 'components/recipe_card.html' with recipe=favorite.recipe %}
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">В любимых пока пусто. Нажмите «В любимые» на странице рецепта.</div></div>
+  {% endfor %}
+</div>
+
+<h2>Мои оценки</h2>
+{% for rating in my_ratings %}
+<div class="card mb-2">
+  <div class="card-body">
+    <a href="{% url 'recipe_detail' rating.recipe.id %}"><strong>{{ rating.recipe.title }}</strong></a>
+    {% include 'components/stars.html' with stars=rating.stars value=rating.value %}
+  </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Вы ещё не ставили оценок.</div>
+{% endfor %}
+
+<h2 class="mt-4">Мои отзывы</h2>
+{% for review in my_reviews %}
+<div class="card mb-2">
+  <div class="card-body">
+    <a href="{% url 'recipe_detail' review.recipe.id %}"><strong>{{ review.recipe.title }}</strong></a>
+    <div>{{ review.text }}</div>
+  </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Вы ещё не писали отзывов.</div>
+{% endfor %}
+{% endblock %}

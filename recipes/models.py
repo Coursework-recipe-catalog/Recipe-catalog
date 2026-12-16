@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -18,13 +17,10 @@ class Recipe(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     instructions = models.TextField()
-    
-
     image = models.ImageField(upload_to='recipes/', blank=True, null=True)
-    cooking_time = models.PositiveIntegerField(default=30) 
-    difficulty = models.CharField(max_length=20, default='Легко') 
-    servings = models.PositiveIntegerField(default=1) 
-    
+    cooking_time = models.PositiveIntegerField(default=30)
+    difficulty = models.CharField(max_length=20, default='Легко')
+    servings = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
@@ -36,8 +32,8 @@ class Recipe(models.Model):
 class RecipeIngredient(models.Model):
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
     ingredient = models.ForeignKey(Ingredient, on_delete=models.CASCADE)
-    quantity = models.CharField(max_length=50) 
-    unit = models.CharField(max_length=20, blank=True) 
+    quantity = models.CharField(max_length=50)
+    unit = models.CharField(max_length=20, blank=True)
 
     def __str__(self):
         return self.ingredient.name
@@ -48,3 +44,26 @@ class Favorite(models.Model):
 
     class Meta:
         unique_together = ('user', 'recipe')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.recipe.title}"
+
+class Rating(models.Model):
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    score = models.PositiveSmallIntegerField(default=5)
+
+    class Meta:
+        unique_together = ('recipe', 'user')
+
+    def __str__(self):
+        return f"{self.recipe.title} - {self.score}"
+
+class Review(models.Model):
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.recipe.title}"
