@@ -43,3 +43,7 @@ class ReviewAdmin(admin.ModelAdmin):
     list_display = ('recipe', 'user', 'created_at')  # было author
     list_filter = ('user',)                           # было author
     search_fields = ('recipe__title', 'text', 'author__username')
+
+
+Category._meta.verbose_name = 'Category'
+Category._meta.verbose_name_plural = 'Category'
