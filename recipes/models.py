@@ -55,3 +55,11 @@ class Rating(models.Model):
 
     def __str__(self):
         return f"{self.recipe.title} - {self.score}"
+        class Review(models.Model):
+    recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.recipe.title}"
