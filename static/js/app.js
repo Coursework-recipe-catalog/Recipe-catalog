@@ -182,3 +182,27 @@ for (const deleteButton of deleteButtons) {
     }
   });
 }
+
+// Счётчик непрочитанных сообщений в меню
+async function updateUnreadBadge() {
+  const badge = document.getElementById('unread-badge');
+  if (!badge) {
+    return;  // гость: в меню нет пункта «Сообщения»
+  }
+  try {
+    const result = await apiRequest('/api/messages/?unread=1', 'GET');
+    if (result.status === 200 && result.data.length > 0) {
+      badge.textContent = result.data.length;
+      badge.classList.remove('d-none');
+    } else {
+      badge.classList.add('d-none');
+    }
+  } catch (error) {
+    // нет связи с сервером: счётчик просто не обновится
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  updateUnreadBadge();
+  setInterval(updateUnreadBadge, 15000);  // раз в 15 секунд
+});

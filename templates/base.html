@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Каталог рецептов{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'vendor/tabler/css/tabler.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/tabler/css/tabler-flags.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
   <script src="{% static 'js/theme.js' %}"></script>
 </head>
@@ -21,6 +22,14 @@
       <div class="collapse navbar-collapse" id="main-menu">
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{% url 'recipe_list' %}">Каталог</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'cuisine_list' %}">Кухни мира</a></li>
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'message_list' %}">Сообщения
+                <span id="unread-badge" class="badge bg-orange text-white ms-1 d-none"></span>
+              </a>
+            </li>
+          {% endif %}
           <li class="nav-item"><a class="nav-link" href="{% url 'category_list' %}">Подборки</a></li>
           {% if user.is_authenticated %}
           <li class="nav-item"><a class="nav-link" href="{% url 'recipe_create' %}">Добавить рецепт</a></li>

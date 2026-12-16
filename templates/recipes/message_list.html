@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Сообщения{% endblock %}
+{% block content %}
+<h1 class="mb-3">Сообщения</h1>
+
+<div class="card">
+  {% for dialog in dialogs %}
+    <a class="dialog-item" href="{% url 'message_dialog' dialog.user.id %}">
+      <div class="avatar-circle">{{ dialog.user.username|slice:":1"|upper }}</div>
+      <div class="flex-fill">
+        <strong>{{ dialog.user.username }}</strong>
+        <div class="text-secondary">
+          {% if dialog.from_me %}Вы: {% endif %}{{ dialog.last.text|truncatechars:60 }}
+        </div>
+      </div>
+      <div class="text-secondary">{{ dialog.last.created|date:"H:i" }}</div>
+      {% if dialog.unread > 0 %}
+        <span class="badge bg-orange text-white">{{ dialog.unread }}</span>
+      {% endif %}
+    </a>
+  {% empty %}
+    <div class="card-body text-secondary">
+      Пока нет переписок. Откройте рецепт и нажмите «Написать автору».
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
