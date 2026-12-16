@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Каталог рецептов{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/tabler/css/tabler.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+</head>
+<body>
+<div class="page">
+  <header class="navbar navbar-expand-md">
+    <div class="container-xl">
+      <a class="navbar-brand" href="{% url 'recipe_list' %}">🍲 Каталог рецептов</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#main-menu" aria-label="Меню">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{% url 'recipe_list' %}">Каталог</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'category_list' %}">Подборки</a></li>
+          {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'recipe_create' %}">Добавить рецепт</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}">Профиль</a></li>
+          {% endif %}
+          {% if user.is_staff %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Дашборд</a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin/">Админка</a></li>
+          {% endif %}
+        </ul>
+        <div class="d-flex gap-2 align-items-center">
+          <select id="theme-select" class="form-select form-select-sm theme-select" aria-label="Тема оформления" title="Тема оформления">
+            <option value="warm">🍂 Тёплая</option>
+            <option value="dark">🌙 Тёмная</option>
+            <option value="blue">💧 Синяя</option>
+          </select>
+          {% if user.is_authenticated %}
+          <span class="text-secondary">{{ user.username }}</span>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Выйти</button>
+          </form>
+          {% else %}
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'login' %}">Войти</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'register' %}">Регистрация</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-wrapper">
+    <div class="page-body">
+      <div class="container-xl">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+    <footer class="footer footer-transparent d-print-none">
+      <div class="container-xl text-center text-secondary">
+        Каталог рецептов · учебный проект
+      </div>
+    </footer>
+  </div>
+</div>
+
+<script src="{% static 'vendor/tabler/js/tabler.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

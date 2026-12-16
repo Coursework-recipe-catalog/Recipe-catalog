@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}Изменить рецепт{% else %}Новый рецепт{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="card-title mb-3">{% if is_edit %}Изменить рецепт{% else %}Новый рецепт{% endif %}</h2>
+        {% if errors %}
+        <div class="alert alert-danger">
+          {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="id_title">Название *</label>
+            <input class="form-control" type="text" name="title" id="id_title" value="{{ data.title }}" required>
+          </div>
+          <div class="row">
+            <div class="col-12 col-md-6 mb-3">
+              <label class="form-label" for="id_category">Категория *</label>
+              <select class="form-select" name="category" id="id_category" required>
+                <option value="">— выберите —</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if data.category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12 col-md-6 mb-3">
+              <label class="form-label" for="id_cook_time">Время приготовления, минут *</label>
+              <input class="form-control" type="number" min="1" name="cook_time" id="id_cook_time" value="{{ data.cook_time }}" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_description">Короткое описание</label>
+            <textarea class="form-control" name="description" id="id_description" rows="2">{{ data.description }}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_ingredients">Ингредиенты (через запятую)</label>
+            <input class="form-control" type="text" name="ingredients" id="id_ingredients"
+                   value="{{ data.ingredients }}" placeholder="свёкла, капуста, картофель">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_amounts">Что и сколько взять</label>
+            <textarea class="form-control" name="amounts" id="id_amounts" rows="3"
+                      placeholder="Свёкла - 2 шт.&#10;Капуста - 300 г">{{ data.amounts }}</textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="id_instructions">Способ приготовления *</label>
+            <textarea class="form-control" name="instructions" id="id_instructions" rows="6" required>{{ data.instructions }}</textarea>
+          </div>
+                      <div class="mb-3">
+            <label class="form-label" for="id_image_url">Ссылка на фото готового блюда</label>
+            <input class="form-control" type="text" name="image_url" id="id_image_url"
+                   value="{{ data.image_url }}" placeholder="https://...">
+            <div class="form-hint">Вставьте адрес картинки из интернета (начинается с http). Можно оставить пустым.</div>
+          </div>
+          <button class="btn btn-primary" type="submit">Сохранить</button>
+          <a class="btn btn-outline-secondary" href="{% if is_edit %}{% url 'recipe_detail' recipe.id %}{% else %}{% url 'recipe_list' %}{% endif %}">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

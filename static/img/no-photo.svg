@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" fill="#e9eef5"/>
+  <circle cx="200" cy="140" r="62" fill="#ffffff" stroke="#b7c3d4" stroke-width="6"/>
+  <circle cx="200" cy="140" r="40" fill="none" stroke="#b7c3d4" stroke-width="4"/>
+  <path d="M95 125 v50 M85 125 v28 M105 125 v28 M95 153 v22" stroke="#b7c3d4" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M305 122 q18 10 0 40 v14" stroke="#b7c3d4" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <text x="200" y="250" font-family="Arial, sans-serif" font-size="22" text-anchor="middle" fill="#7d8da3">Фото пока нет</text>
+</svg>
