@@ -1,0 +1,154 @@
+/* Наши стили поверх Tabler. Цвета - через переменные (ПЗ 5). */
+
+/* Тема "Тёплая" - главная, действует по умолчанию */
+:root {
+  --tblr-primary: #d9652b;
+  --tblr-primary-rgb: 217, 101, 43;
+  --tblr-body-bg: #fdf6ec;
+  --tblr-bg-surface: #fffdf9;
+  --tblr-link-color: #c0541f;
+  --tblr-link-color-rgb: 192, 84, 31;
+  --star-color: #f59f00;
+  --star-empty-color: #e0d6c8;
+  --recipe-card-photo-height: 180px;
+  --recipe-big-photo-height: 360px;
+  --card-radius: 14px;
+  --title-font: Georgia, "Times New Roman", serif;
+}
+
+/* Тема "Классическая синяя" (прежняя) */
+[data-theme="blue"] {
+  --tblr-primary: #1f6feb;
+  --tblr-primary-rgb: 31, 111, 235;
+  --tblr-body-bg: #f6f8fb;
+  --tblr-bg-surface: #ffffff;
+  --tblr-link-color: #1f6feb;
+  --tblr-link-color-rgb: 31, 111, 235;
+  --star-empty-color: #ced4da;
+  --card-radius: 4px;
+  --title-font: inherit;
+}
+
+/* Тема "Тёмная" (data-bs-theme="dark" включает тёмные цвета самого Tabler) */
+[data-theme="dark"] {
+  --tblr-primary: #f59f00;
+  --tblr-primary-rgb: 245, 159, 0;
+  --tblr-primary-fg: #1b1e24;
+  --tblr-body-bg: #1b1e24;
+  --tblr-bg-surface: #252a33;
+  --tblr-link-color: #ffb938;
+  --tblr-link-color-rgb: 255, 185, 56;
+  --star-empty-color: #4a505c;
+  --card-radius: 14px;
+  --title-font: inherit;
+}
+
+/* Заголовки и карточки берут шрифт и скругление из переменных темы */
+h1, h2, h3, .card-title, .navbar-brand {
+  font-family: var(--title-font);
+}
+.card {
+  border-radius: var(--card-radius);
+}
+/* Значок категории окрашивается в главный цвет темы */
+.badge.bg-blue-lt {
+  background-color: rgba(var(--tblr-primary-rgb), 0.15) !important;
+  color: var(--tblr-link-color) !important;
+}
+
+/* В тёплой теме жёлтое предупреждение делаем темнее, чтобы текст читался */
+[data-theme="warm"] .alert-warning {
+  color: #7a4510;
+}
+
+[data-theme="warm"] .card {
+  box-shadow: 0 2px 8px rgba(120, 70, 20, 0.08);
+}
+
+.recipe-photo {
+  width: 100%;
+  height: var(--recipe-card-photo-height);
+  object-fit: cover;
+  display: block;
+  border-top-left-radius: var(--card-radius);
+  border-top-right-radius: var(--card-radius);
+}
+
+.recipe-photo-big {
+  width: 100%;
+  height: var(--recipe-big-photo-height);
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.recipe-card .card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Сохраняет переносы строк в тексте рецепта и отзыва */
+.text-pre {
+  white-space: pre-line;
+}
+
+.stars {
+  color: var(--star-color);
+  letter-spacing: 2px;
+}
+
+/* Телефон (до 770 px) */
+@media (max-width: 770px) {
+  :root {
+    --recipe-card-photo-height: 150px;
+    --recipe-big-photo-height: 240px;
+  }
+  h1 { font-size: 1.5rem; }
+}
+
+/* Совсем узкий экран (до 375 px) */
+@media (max-width: 375px) {
+  :root { --recipe-card-photo-height: 130px; }
+  .navbar-brand { font-size: 1rem; }
+}
+
+/* Широкий экран (от 1200 px) */
+@media (min-width: 1200px) {
+  :root { --recipe-card-photo-height: 200px; }
+}
+
+/* Выбор оценки звёздами. Звёзды в HTML идут от 5 к 1, а row-reverse показывает их от 1 к 5. */
+.star-picker {
+  display: inline-flex;
+  flex-direction: row-reverse;
+}
+.star-btn {
+  background: none;
+  border: 0;
+  padding: 0 0.1rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--star-empty-color);
+  cursor: pointer;
+}
+.star-btn.on,
+.star-btn:hover,
+.star-btn:hover ~ .star-btn {  color: var(--star-color);
+}
+
+/* Выбор темы в шапке */
+.theme-select {
+  width: auto;
+}
+
+/* Дашборд в тёмной теме: подписи графиков делаем светлыми */
+[data-theme="dark"] .apexcharts-text,
+[data-theme="dark"] .apexcharts-legend-text {
+  fill: #cfd4dc;
+  color: #cfd4dc !important;
+}
+[data-theme="dark"] .apexcharts-gridline {
+  stroke: #3a404c;
+}
+[data-theme="dark"] .apexcharts-pie-area {
+  stroke: #252a33;
+}
