@@ -4,18 +4,17 @@
 {% block content %}
 <div class="row g-4">
   <div class="col-12 col-lg-5">
-    {% if recipe.image_url %}
-    <img class="recipe-photo-big" src="{{ recipe.image_url }}" alt="{{ recipe.title }}"
-         onerror="this.onerror=null;this.src='{% static 'img/no-photo.svg' %}'">
+    {% if recipe.image %}
+      <img class="recipe-photo-big" src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
     {% else %}
-    <img class="recipe-photo-big" src="{% static 'img/no-photo.svg' %}" alt="Нет фото">
+      <img class="recipe-photo-big" src="{% static 'img/no-photo.svg' %}" alt="Нет фото">
     {% endif %}
   </div>
   <div class="col-12 col-lg-7">
     <h1>{{ recipe.title }}</h1>
     <div class="mb-2">
       <a class="badge bg-blue-lt" href="{% url 'recipe_list' %}?category={{ recipe.category.id }}">{{ recipe.category.name }}</a>
-      <span class="text-secondary ms-2">⏱ {{ recipe.cook_time }} мин</span>
+      <span class="text-secondary ms-2">⏱ {{ recipe.cooking_time }} мин</span>
       <span class="text-secondary ms-2">Автор: {{ recipe.author.username }}</span>
     </div>
     <div class="mb-3">

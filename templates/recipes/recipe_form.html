@@ -11,7 +11,7 @@
           {% for error in errors %}<div>{{ error }}</div>{% endfor %}
         </div>
         {% endif %}
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
           {% csrf_token %}
           <div class="mb-3">
             <label class="form-label" for="id_title">Название *</label>
@@ -51,11 +51,10 @@
             <textarea class="form-control" name="instructions" id="id_instructions" rows="6" required>{{ data.instructions }}</textarea>
           </div>
                       <div class="mb-3">
-            <label class="form-label" for="id_image_url">Ссылка на фото готового блюда</label>
-            <input class="form-control" type="text" name="image_url" id="id_image_url"
-                   value="{{ data.image_url }}" placeholder="https://...">
-            <div class="form-hint">Вставьте адрес картинки из интернета (начинается с http). Можно оставить пустым.</div>
-          </div>
+          <label class="form-label" for="id_image">Фото готового блюда</label>
+          <input class="form-control" type="file" name="image" id="id_image" accept="image/*">
+          <div class="form-hint">Можно оставить пустым.</div>
+                      </div>
           <button class="btn btn-primary" type="submit">Сохранить</button>
           <a class="btn btn-outline-secondary" href="{% if is_edit %}{% url 'recipe_detail' recipe.id %}{% else %}{% url 'recipe_list' %}{% endif %}">Отмена</a>
         </form>
