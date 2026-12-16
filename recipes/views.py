@@ -66,7 +66,7 @@ def recipe_detail(request, recipe_id):
             favorite_id = favorites[0].id
         my_ratings = Rating.objects.filter(author=request.user, recipe=recipe)
         if len(my_ratings) > 0:
-            my_rating = my_ratings[0].value
+            my_rating = my_ratings[0].score
             my_rating_id = my_ratings[0].id
         if recipe.author == request.user or request.user.is_staff:
             can_manage = True
@@ -247,7 +247,7 @@ def dashboard(request):
     rating_counts = []
     for number in [1, 2, 3, 4, 5]:
         rating_names.append('Оценка ' + str(number))
-        rating_counts.append(Rating.objects.filter(value=number).count())
+        rating_counts.append(Rating.objects.filter(score=number).count())
 
     return render(request, 'recipes/dashboard.html', {
         'recipes_count': Recipe.objects.count(),

@@ -20,15 +20,15 @@ class RatingViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         # Каждый видит и меняет только свои оценки
-        return Rating.objects.filter(author=self.request.user)
+        return Rating.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):
         # Одна оценка на рецепт: старую оценку автора удаляем, новую сохраняем
         recipe = serializer.validated_data['recipe']
-        old_ratings = Rating.objects.filter(recipe=recipe, author=self.request.user)
+        old_ratings = Rating.objects.filter(recipe=recipe, user=self.request.user)
         for old in old_ratings:
             old.delete()
-        serializer.save(author=self.request.user)
+        serializer.save(user=self.request.user)
 
 
 class ReviewViewSet(viewsets.ModelViewSet):

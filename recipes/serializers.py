@@ -18,12 +18,12 @@ class FavoriteSerializer(serializers.ModelSerializer):
 class RatingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Rating
-        fields = ['id', 'recipe', 'value']
+        fields = ['id', 'recipe', 'score']
 
-    def validate_value(self, value):
-        if value < 1 or value > 5:
+    def validate_score(self, score):
+        if score < 1 or score > 5:
             raise serializers.ValidationError('Оценка должна быть от 1 до 5.')
-        return value
+        return score
 
 
 class ReviewSerializer(serializers.ModelSerializer):
