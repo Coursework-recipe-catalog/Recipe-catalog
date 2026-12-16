@@ -45,6 +45,9 @@ class Favorite(models.Model):
     class Meta:
         unique_together = ('user', 'recipe')
 
+    def __str__(self):
+        return f"{self.user.username} - {self.recipe.title}"
+
 class Rating(models.Model):
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -55,7 +58,8 @@ class Rating(models.Model):
 
     def __str__(self):
         return f"{self.recipe.title} - {self.score}"
-        class Review(models.Model):
+
+class Review(models.Model):
     recipe = models.ForeignKey(Recipe, on_delete=models.CASCADE)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     text = models.TextField()
