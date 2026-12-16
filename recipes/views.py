@@ -47,14 +47,14 @@ def recipe_list(request):
 def category_list(request):
     items = []
     for category in Category.objects.all():
-        items.append({'category': category, 'count': category.recipes_set.count()})
+        items.append({'category': category, 'count': category.recipe_set.count()})
     return render(request, 'recipes/category_list.html', {'items': items})
 
 
 @ensure_csrf_cookie
 def recipe_detail(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
-    reviews = recipe.reviews_set.order_by('-id')
+    reviews = recipe.review_set.order_by('-id')
 
     favorite_id = ''
     my_rating = 0
@@ -225,10 +225,10 @@ def favorite_remove(request, recipe_id):
 @login_required
 def profile(request):
     return render(request, 'recipes/profile.html', {
-        'my_recipes': request.user.recipes_set.order_by('-id'),
-        'favorites': request.user.favorites_set.order_by('-id'),
-        'my_ratings': request.user.ratings_set.order_by('-id'),
-        'my_reviews': request.user.reviews_set.order_by('-id'),
+        'my_recipes': request.user.recipe_set.order_by('-id'),
+        'favorites': request.user.favorite_set.order_by('-id'),
+        'my_ratings': request.user.rating_set.order_by('-id'),
+        'my_reviews': request.user.review_set.order_by('-id'),
     })
 
 
@@ -241,7 +241,7 @@ def dashboard(request):
     category_counts = []
     for category in Category.objects.all():
         category_names.append(category.name)
-        category_counts.append(category.recipes_set.count())
+        category_counts.append(category.recipe_set.count())
 
     rating_names = []
     rating_counts = []
