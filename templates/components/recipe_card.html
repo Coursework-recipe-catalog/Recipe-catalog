@@ -1,0 +1,30 @@
+{% load static %}
+<div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+  <div class="card h-100 recipe-card">
+    <a href="{% url 'recipe_detail' recipe.id %}">
+      {% if recipe.image_url %}
+      <img class="recipe-photo" src="{{ recipe.image_url }}" alt="{{ recipe.title }}"
+           onerror="this.onerror=null;this.src='{% static 'img/no-photo.svg' %}'">
+      {% else %}
+      <img class="recipe-photo" src="{% static 'img/no-photo.svg' %}" alt="Нет фото">
+      {% endif %}
+    </a>
+    <div class="card-body">
+      <h3 class="card-title mb-1">
+        <a href="{% url 'recipe_detail' recipe.id %}">{{ recipe.title }}</a>
+      </h3>
+      <div class="mb-2">
+        <a class="badge bg-blue-lt" href="{% url 'recipe_list' %}?category={{ recipe.category.id }}">{{ recipe.category.name }}</a>
+      </div>
+      <div class="text-secondary">
+        {% include 'components/stars.html' with stars=recipe.average_stars value=recipe.average_rating %}
+        {% if recipe.ratings_count %}
+          {{ recipe.average_rating }} ({{ recipe.ratings_count }})
+        {% else %}
+          нет оценок
+        {% endif %}
+      </div>
+      <div class="text-secondary">⏱ {{ recipe.cook_time }} мин</div>
+    </div>
+  </div>
+</div>
