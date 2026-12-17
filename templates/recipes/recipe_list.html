@@ -50,7 +50,7 @@
 </form>
 
 {% if not cuisine %}
-  <p class="text-secondary">Найдено рецептов: {{ total }}{% if total > 24 %} (показаны первые 24){% endif %}</p>
+  <p class="text-secondary">Найдено рецептов: {{ total }}</p>
 {% endif %}
 
 <div class="row row-cards">
@@ -60,4 +60,16 @@
   <div class="col-12"><div class="alert alert-info">Ничего не найдено. Измените запрос или сбросьте фильтры.</div></div>
   {% endfor %}
 </div>
+
+{% if page.has_other_pages %}
+<ul class="pagination justify-content-center mt-4">
+  {% if page.has_previous %}
+    <li class="page-item"><a class="page-link" href="?{% if params %}{{ params }}&{% endif %}page={{ page.previous_page_number }}">Назад</a></li>
+  {% endif %}
+  <li class="page-item disabled"><span class="page-link">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span></li>
+  {% if page.has_next %}
+    <li class="page-item"><a class="page-link" href="?{% if params %}{{ params }}&{% endif %}page={{ page.next_page_number }}">Вперёд</a></li>
+  {% endif %}
+</ul>
+{% endif %}
 {% endblock %}
