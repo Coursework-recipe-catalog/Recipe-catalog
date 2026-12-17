@@ -1,4 +1,5 @@
 
+from django.core.paginator import Paginator
 from django.http import Http404
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import Category, Favorite, Ingredient, Rating, Recipe, RecipeIngredient, Review
@@ -70,9 +71,16 @@ def recipe_list(request):
     for recipe in recipes:
         if q == '' or recipe_matches(recipe, q):
             found.append(recipe)
+            
+    paginator = Paginator(found, 12)
+    page = paginator.get_page(request.GET.get('page'))
+    params = request.GET.copy()
+    params.pop('page', None)
 
     context = {
-        'recipes': found[:24],
+        'recipes': page,
+        'page': page,
+        'params': params.urlencode(),
         'total': len(found),
         'categories': Category.objects.all(),
         'ingredients': Ingredient.objects.all(),
