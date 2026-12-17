@@ -1,6 +1,8 @@
 from django.contrib import admin
-
-from .models import Category, Favorite, Ingredient, Rating, Recipe, Review
+from .models import (
+    Category, Ingredient, Cuisine, Recipe, RecipeIngredient,
+    Favorite, Rating, Review, Message
+)
 
 
 @admin.register(Category)
@@ -15,13 +17,23 @@ class IngredientAdmin(admin.ModelAdmin):
     search_fields = ('name',)
 
 
+@admin.register(Cuisine)
+class CuisineAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'code', 'map_id', 'lat', 'lng')
+    search_fields = ('name',)
+
+
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'author')  # удалите cook_time
-    # filter_horizontal = ('ingredients',)  # удалите эту строку
-    list_filter = ('category', 'author')
+    list_display = ('id', 'title', 'category', 'cuisine', 'author', 'created_at')
+    list_filter = ('category', 'cuisine', 'author')
     search_fields = ('title', 'instructions', 'ingredients__name')
-    # filter_horizontal = ('ingredients',)
+
+
+@admin.register(RecipeIngredient)
+class RecipeIngredientAdmin(admin.ModelAdmin):
+    list_display = ('id', 'recipe', 'ingredient', 'quantity', 'unit')
+    search_fields = ('recipe__title', 'ingredient__name')
 
 
 @admin.register(Favorite)
@@ -33,17 +45,20 @@ class FavoriteAdmin(admin.ModelAdmin):
 
 @admin.register(Rating)
 class RatingAdmin(admin.ModelAdmin):
-    list_display = ('recipe', 'user', 'score')  # было author, value
-    list_filter = ('score', 'user')              # было value, author
-    search_fields = ('recipe__title', 'author__username')
+    list_display = ('id', 'recipe', 'user', 'score')
+    list_filter = ('score', 'user')
+    search_fields = ('recipe__title', 'user__username')
 
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('recipe', 'user', 'created_at')  # было author
-    list_filter = ('user',)                           # было author
-    search_fields = ('recipe__title', 'text', 'author__username')
+    list_display = ('id', 'recipe', 'user', 'created_at')
+    list_filter = ('user',)
+    search_fields = ('recipe__title', 'text', 'user__username')
 
 
-Category._meta.verbose_name = 'Category'
-Category._meta.verbose_name_plural = 'Category'
+@admin.register(Message)
+class MessageAdmin(admin.ModelAdmin):
+    list_display = ('id', 'sender', 'recipient', 'text', 'created', 'is_read')
+    list_filter = ('is_read',)
+    search_fields = ('text', 'sender__username', 'recipient__username')
