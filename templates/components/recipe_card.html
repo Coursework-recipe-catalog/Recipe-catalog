@@ -2,12 +2,11 @@
 <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
   <div class="card h-100 recipe-card">
     <a href="{% url 'recipe_detail' recipe.id %}">
-      {% if recipe.image_url %}
-      <img class="recipe-photo" src="{{ recipe.image_url }}" alt="{{ recipe.title }}"
-           onerror="this.onerror=null;this.src='{% static 'img/no-photo.svg' %}'">
-      {% else %}
-      <img class="recipe-photo" src="{% static 'img/no-photo.svg' %}" alt="Нет фото">
-      {% endif %}
+      {% if recipe.image %}
+          <img class="recipe-photo" src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+        {% else %}
+          <img class="recipe-photo" src="{% static 'img/no-photo.svg' %}" alt="Нет фото">
+        {% endif %}
     </a>
     <div class="card-body">
       <h3 class="card-title mb-1">
@@ -24,7 +23,7 @@
           нет оценок
         {% endif %}
       </div>
-      <div class="text-secondary">⏱ {{ recipe.cook_time }} мин</div>
+      <div class="text-secondary">⏱ {{ recipe.cooking_time }} мин</div>
     </div>
   </div>
 </div>
