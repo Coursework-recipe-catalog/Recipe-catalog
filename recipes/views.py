@@ -74,6 +74,8 @@ def recipe_list(request):
             
     paginator = Paginator(found, 12)
     page = paginator.get_page(request.GET.get('page'))
+    for recipe in page:
+        add_rating_info(recipe)
     params = request.GET.copy()
     params.pop('page', None)
 
@@ -274,9 +276,15 @@ def favorite_remove(request, recipe_id):
 
 @login_required
 def profile(request):
+    my_recipes = list(request.user.recipe_set.order_by('-id'))
+    for recipe in my_recipes:
+        add_rating_info(recipe)
+    favorites = list(request.user.favorite_set.order_by('-id'))
+    for favorite in favorites:
+        add_rating_info(favorite.recipe)
     return render(request, 'recipes/profile.html', {
-        'my_recipes': request.user.recipe_set.order_by('-id'),
-        'favorites': request.user.favorite_set.order_by('-id'),
+        'my_recipes': my_recipes,
+        'favorites': favorites,
         'my_ratings': request.user.rating_set.order_by('-id'),
         'my_reviews': request.user.review_set.order_by('-id'),
     })
