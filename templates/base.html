@@ -22,7 +22,10 @@
       <div class="collapse navbar-collapse" id="main-menu">
         <ul class="navbar-nav me-auto">
           <li class="nav-item"><a class="nav-link" href="{% url 'recipe_list' %}">Каталог</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'cuisine_list' %}">Кухни мира</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'cuisine_list' %}">Кухни мира</a></li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#roulette-modal">🎲 Что приготовить?</a>
+          </li>
           {% if user.is_authenticated %}
             <li class="nav-item">
               <a class="nav-link" href="{% url 'message_list' %}">Сообщения
@@ -69,14 +72,39 @@
     </div>
     <footer class="footer footer-transparent d-print-none">
       <div class="container-xl text-center text-secondary">
-        Каталог рецептов · учебный проект
+        Каталог рецептов
       </div>
     </footer>
+  </div>
+    <div class="modal modal-blur fade" id="roulette-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">🎲 Что приготовить?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+        </div>
+        <div class="modal-body">
+          <div id="roulette-reel" class="roulette-reel mb-3">Нажмите «Крутить»</div>
+          <label class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="roulette-fast">
+            <span class="form-check-label">Только быстрые (до 30 минут)</span>
+          </label>
+          <div id="roulette-error" class="text-danger mb-2"></div>
+          <div id="roulette-result" class="d-none"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Закрыть</button>
+          <button type="button" class="btn btn-primary" id="roulette-spin">Крутить</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <script src="{% static 'vendor/tabler/js/tabler.min.js' %}"></script>
 <script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/fun.js' %}"></script>
+<script src="{% static 'js/random.js' %}"></script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>
