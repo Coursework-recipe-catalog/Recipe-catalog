@@ -36,11 +36,10 @@ class ReviewViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         if self.request.user.is_staff:
             return Review.objects.all()
-        return Review.objects.filter(author=self.request.user)
+        return Review.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):
-        serializer.save(author=self.request.user)
-
+      serializer.save(user=self.request.user)
 
 class MessageViewSet(viewsets.ModelViewSet):
     serializer_class = MessageSerializer
@@ -72,3 +71,5 @@ class MessageViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(sender=self.request.user)
+        serializer.save(user=self.request.user)
+

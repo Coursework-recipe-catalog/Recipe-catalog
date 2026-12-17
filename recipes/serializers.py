@@ -20,6 +20,7 @@ class RatingSerializer(serializers.ModelSerializer):
     class Meta:
         model = Rating
         fields = ['id', 'recipe', 'score']
+        extra_kwargs = {'score': {'required': True}}
 
     def validate_score(self, score):
         if score < 1 or score > 5:
