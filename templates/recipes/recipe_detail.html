@@ -12,16 +12,26 @@
   </div>
   <div class="col-12 col-lg-7">
     <h1>{{ recipe.title }}</h1>
+
     <div class="mb-2">
       <a class="badge bg-blue-lt" href="{% url 'recipe_list' %}?category={{ recipe.category.id }}">{{ recipe.category.name }}</a>
+
+      {% if recipe.cuisine %}
+        <a href="{% url 'recipe_list' %}?cuisine={{ recipe.cuisine.id }}" class="badge bg-orange-lt mb-3">
+          <span class="flag flag-sm flag-country-{{ recipe.cuisine.code }}"></span>
+          {{ recipe.cuisine.name }}
+        </a>
+      {% endif %}
       <span class="text-secondary ms-2">⏱ {{ recipe.cooking_time }} мин</span>
       <span class="text-secondary ms-2">Автор: {{ recipe.author.username }}</span>
     </div>
+
     <div class="mb-3">
       {% include 'components/stars.html' with stars=recipe.average_stars value=recipe.average_rating %}
       {% if recipe.ratings_count %}{{ recipe.average_rating }} · оценок: {{ recipe.ratings_count }}{% else %}Оценок пока нет{% endif %}
       · отзывов: {{ recipe.reviews_count }}
     </div>
+
     {% if recipe.description %}<p class="text-pre">{{ recipe.description }}</p>{% endif %}
 
     <div class="d-flex flex-wrap gap-2 mb-3">
@@ -35,12 +45,20 @@
       {% else %}
       <a class="btn btn-outline-danger" href="{% url 'login' %}?next={{ request.path }}">♡ В любимые (нужен вход)</a>
       {% endif %}
+
+      <a href="{% url 'recipe_cook' recipe.id %}" class="btn btn-primary">👨‍🍳 Режим готовки</a>
+      {% if user.is_authenticated and user != recipe.author %}
+        <a href="{% url 'message_dialog' recipe.author.id %}?recipe={{ recipe.id }}" class="btn btn-outline-primary">✉ Написать автору</a>
+      {% endif %}
+
       {% if can_manage %}
       <a class="btn btn-outline-primary" href="{% url 'recipe_edit' recipe.id %}">Изменить</a>
       <a class="btn btn-outline-danger" href="{% url 'recipe_delete' recipe.id %}">Удалить</a>
       {% endif %}
     </div>
+
     <div id="favorite-error" class="text-danger"></div>
+
     <div class="mt-3">
       {% if user.is_authenticated %}
       <div id="rating-box" data-recipe-id="{{ recipe.id }}" data-rating-id="{{ my_rating_id }}">
@@ -89,7 +107,8 @@
     </div>
   </div>
 </div>
- <h2 class="mt-4">Отзывы</h2>
+
+<h2 class="mt-4">Отзывы</h2>
 <div class="row g-4">
   <div class="col-12 col-lg-7">
     {% for review in reviews %}

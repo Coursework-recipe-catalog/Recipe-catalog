@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Кухни мира{% endblock %}
+{% block content %}
+<div class="world-page">
+
+  <div class="world-text">
+    <span class="kicker">Кухни мира</span>
+    <h1>Выберите страну на глобусе</h1>
+    <p class="text-secondary">
+      Вращайте глобус мышкой и нажимайте на подсвеченные страны.
+      Откроется карточка кухни, а кнопка покажет все её рецепты.
+    </p>
+
+    <div class="cuisine-chips">
+      {% for cuisine in cuisines %}
+        <button type="button" class="cuisine-chip" data-id="{{ cuisine.id }}">
+          <span class="flag flag-country-{{ cuisine.code }}"></span>
+          {{ cuisine.name }} <b>{{ cuisine.count }}</b>
+        </button>
+      {% empty %}
+        <p class="text-secondary">Пока нет кухонь с рецептами. Добавьте кухни в админке.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="world-globe-wrap">
+    <div id="globe"></div>
+
+    <div id="cuisine-card" class="card cuisine-card d-none">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span id="card-flag" class="flag flag-md"></span>
+        <h3 id="card-title" class="mb-0"></h3>
+      </div>
+      <div id="card-count" class="text-secondary mb-2"></div>
+      <div id="card-recipes" class="mb-3"></div>
+      <a id="card-link" href="#" class="btn btn-primary w-100">Открыть кухню</a>
+    </div>
+  </div>
+
+</div>
+
+{{ cuisines|json_script:"cuisines-data" }}
+<input type="hidden" id="catalog-url" value="{% url 'recipe_list' %}">
+<input type="hidden" id="map-url" value="{% static 'data/countries-110m.json' %}">
+<input type="hidden" id="recipe-url-template" value="{% url 'recipe_detail' 0 %}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/globe/globe.gl.min.js' %}"></script>
+<script src="{% static 'vendor/topojson/topojson-client.min.js' %}"></script>
+<script src="{% static 'js/globe.js' %}"></script>
+{% endblock %}

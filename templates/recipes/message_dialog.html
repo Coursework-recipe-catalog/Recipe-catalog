@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Чат с {{ other.username }}{% endblock %}
+{% block content %}
+
+<div class="mb-3 d-flex align-items-center gap-3">
+  <a href="{% url 'message_list' %}" class="btn btn-outline-secondary">← Все сообщения</a>
+  <div class="avatar-circle">{{ other.username|slice:":1"|upper }}</div>
+  <h2 class="mb-0">{{ other.username }}</h2>
+</div>
+
+<div class="card chat-box">
+  <div id="chat-messages" class="chat-messages">
+    {% if ref_recipe %}
+      <div class="msg-ref">Вопрос про рецепт: <a href="{% url 'recipe_detail' ref_recipe.id %}">{{ ref_recipe.title }}</a></div>
+    {% endif %}
+    {% for message in messages_list %}
+      <div class="msg {% if message.sender == user %}out{% else %}in{% endif %}" data-id="{{ message.id }}">
+        {{ message.text }}
+        <small>{{ message.created|date:"H:i" }}</small>
+      </div>
+    {% endfor %}
+  </div>
+
+  <form id="chat-form" class="card-footer d-flex gap-2">
+    <input type="text" id="chat-text" class="form-control" placeholder="Напишите сообщение..." maxlength="1000" autocomplete="off">
+    <button type="submit" class="btn btn-primary">Отправить</button>
+  </form>
+</div>
+
+<input type="hidden" id="other-id" value="{{ other.id }}">
+<input type="hidden" id="recipe-id" value="{{ ref_recipe.id|default:'' }}">
+<input type="hidden" id="my-id" value="{{ user.id }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

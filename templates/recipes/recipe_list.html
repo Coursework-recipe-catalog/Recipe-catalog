@@ -1,9 +1,26 @@
 {% extends 'base.html' %}
 {% block title %}Каталог рецептов{% endblock %}
 {% block content %}
-<h1 class="mb-3">Каталог рецептов</h1>
+
+{% if cuisine %}
+  <div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-3">
+      <span class="flag flag-xl flag-country-{{ cuisine.code }}"></span>
+      <div>
+        <a href="{% url 'cuisine_list' %}" class="kicker">← Все кухни мира</a>
+        <h1 class="mb-1">{{ cuisine.name }}</h1>
+        <div class="text-secondary">Найдено рецептов: {{ total }}</div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <h1 class="mb-3">Каталог рецептов</h1>
+{% endif %}
 
 <form method="get" class="card card-body mb-4">
+  {# Скрытое поле, чтобы не терять кухню при поиске #}
+  {% if cuisine %}<input type="hidden" name="cuisine" value="{{ cuisine.id }}">{% endif %}
+
   <div class="row g-2">
     <div class="col-12 col-md-5">
       <input class="form-control" type="search" name="q" value="{{ q }}"
@@ -27,12 +44,14 @@
     </div>
     <div class="col-12 col-md-2 d-flex gap-2">
       <button class="btn btn-primary flex-fill" type="submit">Найти</button>
-      <a class="btn btn-outline-secondary" href="{% url 'recipe_list' %}">Сброс</a>
+      <a class="btn btn-outline-secondary" href="{% url 'recipe_list' %}{% if cuisine %}?cuisine={{ cuisine.id }}{% endif %}">Сброс</a>
     </div>
   </div>
 </form>
 
-<p class="text-secondary">Найдено рецептов: {{ total }}{% if total > 24 %} (показаны первые 24){% endif %}</p>
+{% if not cuisine %}
+  <p class="text-secondary">Найдено рецептов: {{ total }}{% if total > 24 %} (показаны первые 24){% endif %}</p>
+{% endif %}
 
 <div class="row row-cards">
   {% for recipe in recipes %}
