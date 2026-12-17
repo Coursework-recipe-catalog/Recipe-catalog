@@ -1,9 +1,13 @@
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
+
 from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .models import Category, Favorite, Ingredient, Rating, Recipe, RecipeIngredient, Review
+
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .models import Category, Cuisine, Ingredient, Message, Recipe
 
 
 def recipe_matches(recipe, q):
@@ -36,31 +40,41 @@ def get_amounts(recipe):
 
 
 def recipe_list(request):
+    recipes = Recipe.objects.select_related('category').order_by('-id')
     q = request.GET.get('q', '').strip()
     category_id = request.GET.get('category', '')
     ingredient_id = request.GET.get('ingredient', '')
+    cuisine_id = request.GET.get('cuisine', '')
 
-    recipes = Recipe.objects.select_related('category').order_by('-id')
     if category_id.isdigit():
         recipes = recipes.filter(category_id=int(category_id))
     if ingredient_id.isdigit():
         recipes = recipes.filter(ingredients__id=int(ingredient_id))
 
+    cuisine = None
+    if cuisine_id.isdigit():
+        recipes = recipes.filter(cuisine_id=int(cuisine_id))
+        found_cuisines = Cuisine.objects.filter(id=int(cuisine_id))
+        if len(found_cuisines) > 0:
+            cuisine = found_cuisines[0]
+
     found = []
     for recipe in recipes:
         if q == '' or recipe_matches(recipe, q):
             found.append(recipe)
-        add_rating_info(recipe)
 
-    return render(request, 'recipes/recipe_list.html', {
+    context = {
         'recipes': found[:24],
         'total': len(found),
         'categories': Category.objects.all(),
-        'all_ingredients': Ingredient.objects.all(),
+        'ingredients': Ingredient.objects.all(),
         'q': q,
         'category_id': category_id,
         'ingredient_id': ingredient_id,
-    })
+        'cuisine': cuisine,
+        'cuisine_id': cuisine_id,
+    }
+    return render(request, 'recipes/recipe_list.html', context)
 
 
 def category_list(request):
@@ -276,3 +290,100 @@ def dashboard(request):
         'rating_names': rating_names,
         'rating_counts': rating_counts,
     })
+
+
+def cuisine_list(request):
+    cuisines = []
+    for cuisine in Cuisine.objects.order_by('name'):
+        recipes = cuisine.recipes.order_by('-id')
+        count = recipes.count()
+        if count == 0:
+            continue  # кухни без рецептов на глобусе не показываем
+        top = []
+        for recipe in recipes[:2]:
+            add_rating_info(recipe)
+            top.append({'id': recipe.id, 'title': recipe.title, 'stars': recipe.average_stars})
+        cuisines.append({
+            'id': cuisine.id,
+            'name': cuisine.name,
+            'code': cuisine.code,
+            'map_id': cuisine.map_id,
+            'lat': cuisine.lat,
+            'lng': cuisine.lng,
+            'count': count,
+            'top': top,
+        })
+    return render(request, 'recipes/cuisine_list.html', {'cuisines': cuisines})
+
+
+def get_minutes(line):
+    words = line.replace(',', ' ').replace('.', ' ').split()
+    for i in range(1, len(words)):
+        if words[i] in ('мин', 'минут', 'минуты', 'минуту'):
+            number = words[i - 1].split('-')[-1]  # для записи «10-15 минут» берём 15
+            if number.isdigit():
+                return int(number)
+    return 0
+
+
+def recipe_cook(request, recipe_id):
+    recipe = get_object_or_404(Recipe, id=recipe_id)
+    steps = []
+    for line in recipe.instructions.split('\n'):
+        line = line.strip()
+        if line != '':
+            steps.append({'text': line, 'minutes': get_minutes(line)})
+    ingredients = []
+    for ingredient in recipe.ingredients.all():
+        ingredients.append(ingredient.name)
+    context = {'recipe': recipe, 'steps': steps, 'ingredients': ingredients}
+    return render(request, 'recipes/recipe_cook.html', context)
+
+
+@login_required
+def message_list(request):
+    mine = Message.objects.filter(sender=request.user) | Message.objects.filter(recipient=request.user)
+    mine = mine.order_by('-id')
+    dialogs = []
+    seen = []
+    for message in mine:
+        if message.sender == request.user:
+            other = message.recipient
+        else:
+            other = message.sender
+        if other.id in seen:
+            continue
+        seen.append(other.id)
+        unread = Message.objects.filter(sender=other, recipient=request.user, is_read=False).count()
+        dialogs.append({
+            'user': other,
+            'last': message,
+            'from_me': message.sender == request.user,
+            'unread': unread,
+        })
+    return render(request, 'recipes/message_list.html', {'dialogs': dialogs})
+
+
+@login_required
+def message_dialog(request, user_id):
+    other = get_object_or_404(User, id=user_id)
+    if other == request.user:
+        return redirect('message_list')
+
+    for message in Message.objects.filter(sender=other, recipient=request.user, is_read=False):
+        message.is_read = True
+        message.save()
+
+    mine = Message.objects.filter(sender=request.user, recipient=other)
+    theirs = Message.objects.filter(sender=other, recipient=request.user)
+    messages = (mine | theirs).order_by('id')
+
+    ref_recipe = None
+    recipe_id = request.GET.get('recipe', '')
+    if recipe_id.isdigit():
+        found = Recipe.objects.filter(id=int(recipe_id))
+        if len(found) > 0:
+            ref_recipe = found[0]
+
+    context = {'other': other, 'messages_list': messages, 'ref_recipe': ref_recipe}
+    return render(request, 'recipes/message_dialog.html', context)

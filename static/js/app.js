@@ -106,7 +106,7 @@ if (ratingBox) {
       ratingError.textContent = '';
       const body = {
         recipe: Number(ratingBox.dataset.recipeId),
-        value: Number(star.dataset.value)
+        score: Number(star.dataset.value)
       };
       try {
         const result = await apiRequest('/api/ratings/', 'POST', body);
