@@ -31,11 +31,19 @@ def add_rating_info(recipe):
         full = round(average)
         recipe.average_stars = '★' * full + '☆' * (5 - full)
 
+def make_amount(item):
+    # Количество и единица вместе: "500" и "гр" дают "500 гр"
+    return (item.quantity + ' ' + item.unit).strip()
+
 
 def get_amounts(recipe):
     lines = []
     for item in RecipeIngredient.objects.filter(recipe=recipe):
-        lines.append(item.ingredient.name + ' - ' + item.quantity)
+        amount = make_amount(item)
+        if amount == '':
+            lines.append(item.ingredient.name)
+        else:
+            lines.append(item.ingredient.name + ' - ' + amount)
     return '\n'.join(lines)
 
 
@@ -88,7 +96,9 @@ def category_list(request):
 def recipe_detail(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
     add_rating_info(recipe)
-    recipe.amounts = get_amounts(recipe)
+    ingredient_rows = []
+    for item in RecipeIngredient.objects.filter(recipe=recipe):
+        ingredient_rows.append({'ingredient': item.ingredient, 'amount': make_amount(item)})
     reviews = recipe.review_set.order_by('-id')
 
     favorite_id = ''
@@ -112,6 +122,7 @@ def recipe_detail(request, recipe_id):
 
     return render(request, 'recipes/recipe_detail.html', {
         'recipe': recipe,
+        'ingredient_rows': ingredient_rows,
         'reviews': reviews,
         'favorite_id': favorite_id,
         'my_rating': my_rating,
