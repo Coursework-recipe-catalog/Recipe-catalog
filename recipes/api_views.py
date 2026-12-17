@@ -2,6 +2,8 @@ from rest_framework import viewsets
 
 from .models import Favorite, Rating, Review
 from .serializers import FavoriteSerializer, RatingSerializer, ReviewSerializer
+from .models import Message
+from .serializers import MessageSerializer
 
 
 class FavoriteViewSet(viewsets.ModelViewSet):
@@ -38,3 +40,35 @@ class ReviewViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
+
+
+class MessageViewSet(viewsets.ModelViewSet):
+    serializer_class = MessageSerializer
+    http_method_names = ['get', 'post']
+
+    def get_queryset(self):
+        me = self.request.user
+        other_id = self.request.GET.get('with', '')
+
+        if self.request.GET.get('unread') == '1':
+            return Message.objects.filter(recipient=me, is_read=False).order_by('id')
+
+        if other_id.isdigit():
+            mine = Message.objects.filter(sender=me, recipient_id=int(other_id))
+            theirs = Message.objects.filter(sender_id=int(other_id), recipient=me)
+            return (mine | theirs).order_by('id')
+
+        all_mine = Message.objects.filter(sender=me) | Message.objects.filter(recipient=me)
+        return all_mine.order_by('id')
+
+    def list(self, request, *args, **kwargs):
+        other_id = request.GET.get('with', '')
+        if other_id.isdigit():
+            unread = Message.objects.filter(sender_id=int(other_id), recipient=request.user, is_read=False)
+            for message in unread:
+                message.is_read = True
+                message.save()
+        return super().list(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        serializer.save(sender=self.request.user)
