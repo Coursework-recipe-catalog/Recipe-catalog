@@ -37,7 +37,7 @@
     <div class="col-6 col-md-2">
       <select class="form-select" name="ingredient">
         <option value="">Любой ингредиент</option>
-        {% for ingredient in all_ingredients %}
+        {% for ingredient in ingredients %}
         <option value="{{ ingredient.id }}" {% if ingredient_id == ingredient.id|stringformat:"s" %}selected{% endif %}>{{ ingredient.name }}</option>
         {% endfor %}
       </select>
