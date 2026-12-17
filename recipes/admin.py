@@ -17,11 +17,10 @@ class IngredientAdmin(admin.ModelAdmin):
 
 @admin.register(Recipe)
 class RecipeAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'author')  # удалите cook_time
-    # filter_horizontal = ('ingredients',)  # удалите эту строку
+    list_display = ('title', 'category', 'author')
     list_filter = ('category', 'author')
     search_fields = ('title', 'instructions', 'ingredients__name')
-    # filter_horizontal = ('ingredients',)
+
 
 
 @admin.register(Favorite)
@@ -33,15 +32,15 @@ class FavoriteAdmin(admin.ModelAdmin):
 
 @admin.register(Rating)
 class RatingAdmin(admin.ModelAdmin):
-    list_display = ('recipe', 'user', 'score')  # было author, value
-    list_filter = ('score', 'user')              # было value, author
+    list_display = ('recipe', 'user', 'score')
+    list_filter = ('score', 'user')
     search_fields = ('recipe__title', 'author__username')
 
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('recipe', 'user', 'created_at')  # было author
-    list_filter = ('user',)                           # было author
+    list_display = ('recipe', 'user', 'created_at')
+    list_filter = ('user',)
     search_fields = ('recipe__title', 'text', 'author__username')
 
 

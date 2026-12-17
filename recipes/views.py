@@ -3,18 +3,36 @@ from django.contrib.auth.models import User
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
-
-from .models import Category, Favorite, Ingredient, Rating, Recipe, Review
+from .models import Category, Favorite, Ingredient, Rating, Recipe, RecipeIngredient, Review
 
 
 def recipe_matches(recipe, q):
-    # Ищем слово в названии, описании, способе приготовления и ингредиентах.
-    # Всё переводим в маленькие буквы, чтобы "борщ" находил "Борщ".
-    # (SQLite не умеет так делать для русских букв, поэтому ищем в Python)
     text = recipe.title + ' ' + recipe.description + ' ' + recipe.instructions
     for ingredient in recipe.ingredients.all():
         text = text + ' ' + ingredient.name
     return q.lower() in text.lower()
+
+
+def add_rating_info(recipe):
+    scores = []
+    for rating in recipe.rating_set.all():
+        scores.append(rating.score)
+    recipe.ratings_count = len(scores)
+    recipe.reviews_count = recipe.review_set.count()
+    recipe.average_rating = 0
+    recipe.average_stars = '☆☆☆☆☆'
+    if len(scores) > 0:
+        average = sum(scores) / len(scores)
+        recipe.average_rating = round(average, 1)
+        full = round(average)
+        recipe.average_stars = '★' * full + '☆' * (5 - full)
+
+
+def get_amounts(recipe):
+    lines = []
+    for item in RecipeIngredient.objects.filter(recipe=recipe):
+        lines.append(item.ingredient.name + ' - ' + item.quantity)
+    return '\n'.join(lines)
 
 
 def recipe_list(request):
@@ -32,6 +50,7 @@ def recipe_list(request):
     for recipe in recipes:
         if q == '' or recipe_matches(recipe, q):
             found.append(recipe)
+        add_rating_info(recipe)
 
     return render(request, 'recipes/recipe_list.html', {
         'recipes': found[:24],
@@ -54,6 +73,8 @@ def category_list(request):
 @ensure_csrf_cookie
 def recipe_detail(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
+    add_rating_info(recipe)
+    recipe.amounts = get_amounts(recipe)
     reviews = recipe.review_set.order_by('-id')
 
     favorite_id = ''
@@ -71,7 +92,6 @@ def recipe_detail(request, recipe_id):
         if recipe.author == request.user or request.user.is_staff:
             can_manage = True
 
-    # Пять звёзд для выбора оценки: номер и "закрашена ли звезда"
     rating_buttons = []
     for number in [5, 4, 3, 2, 1]:
         rating_buttons.append({'number': number, 'on': number <= my_rating})
@@ -88,7 +108,6 @@ def recipe_detail(request, recipe_id):
 
 
 def check_recipe_form(request):
-    # Проверяем форму рецепта. Возвращаем список ошибок (пустой, если всё хорошо).
     errors = []
     if request.POST.get('title', '').strip() == '':
         errors.append('Введите название рецепта.')
@@ -104,27 +123,26 @@ def check_recipe_form(request):
         errors.append('Выберите категорию.')
     elif len(Category.objects.filter(id=int(category_id))) == 0:
         errors.append('Такой категории нет.')
-
-    image_url = request.POST.get('image_url', '').strip()
-    if image_url != '' and not image_url.startswith('http'):
-        errors.append('Ссылка на фото должна начинаться с http.')
     return errors
 
 
 def save_recipe(recipe, request):
-    # Записываем данные формы в рецепт (общая часть для создания и изменения)
     recipe.title = request.POST.get('title', '').strip()
     recipe.description = request.POST.get('description', '').strip()
-    recipe.amounts = request.POST.get('amounts', '').strip()
     recipe.instructions = request.POST.get('instructions', '').strip()
-    recipe.image_url = request.POST.get('image_url', '').strip()
-    recipe.cook_time = int(request.POST.get('cook_time'))
+    recipe.cooking_time = int(request.POST.get('cook_time'))
     recipe.category = Category.objects.get(id=int(request.POST.get('category')))
+    if 'image' in request.FILES:
+        recipe.image = request.FILES['image']
     recipe.save()
 
-    # Ингредиенты: сначала убираем старые, потом добавляем из строки "свёкла, капуста"
-    for old in recipe.ingredients.all():
-        recipe.ingredients.remove(old)
+    quantities = {}
+    for line in request.POST.get('amounts', '').split('\n'):
+        if ' - ' in line:
+            name, quantity = line.split(' - ', 1)
+            quantities[name.strip().lower()] = quantity.strip()
+
+    RecipeIngredient.objects.filter(recipe=recipe).delete()
     for part in request.POST.get('ingredients', '').split(','):
         name = part.strip().lower()
         if name == '':
@@ -134,7 +152,8 @@ def save_recipe(recipe, request):
             ingredient = found[0]
         else:
             ingredient = Ingredient.objects.create(name=name)
-        recipe.ingredients.add(ingredient)
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=ingredient,
+                                        quantity=quantities.get(name, ''))
 
 
 @login_required
@@ -159,7 +178,6 @@ def recipe_create(request):
 @login_required
 def recipe_edit(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
-    # Менять рецепт может только автор или администратор
     if recipe.author != request.user and not request.user.is_staff:
         raise Http404
 
@@ -177,10 +195,9 @@ def recipe_edit(request, recipe_id):
         data = {
             'title': recipe.title,
             'description': recipe.description,
-            'amounts': recipe.amounts,
+            'amounts': get_amounts(recipe),
             'instructions': recipe.instructions,
-            'image_url': recipe.image_url,
-            'cook_time': recipe.cook_time,
+            'cook_time': recipe.cooking_time,
             'category': str(recipe.category_id),
             'ingredients': ', '.join(names),
         }
@@ -259,4 +276,3 @@ def dashboard(request):
         'rating_names': rating_names,
         'rating_counts': rating_counts,
     })
-
