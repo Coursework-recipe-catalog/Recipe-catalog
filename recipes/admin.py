@@ -34,15 +34,15 @@ class FavoriteAdmin(admin.ModelAdmin):
 class RatingAdmin(admin.ModelAdmin):
     list_display = ('recipe', 'user', 'score')
     list_filter = ('score', 'user')
-    search_fields = ('recipe__title', 'author__username')
+    search_fields = ('recipe__title', 'user__username')
 
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
     list_display = ('recipe', 'user', 'created_at')
     list_filter = ('user',)
-    search_fields = ('recipe__title', 'text', 'author__username')
+    search_fields = ('recipe__title', 'text', 'user__username')
 
 
-Category._meta.verbose_name = 'Category'
-Category._meta.verbose_name_plural = 'Category'
+Category._meta.verbose_name = 'Categories'
+Category._meta.verbose_name_plural = 'Categories'
