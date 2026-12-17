@@ -301,7 +301,8 @@ def cuisine_list(request):
             continue  # кухни без рецептов на глобусе не показываем
         top = []
         for recipe in recipes[:2]:
-            top.append({'id': recipe.id, 'title': recipe.title, 'stars': recipe.average_stars()})
+            add_rating_info(recipe)
+            top.append({'id': recipe.id, 'title': recipe.title, 'stars': recipe.average_stars})
         cuisines.append({
             'id': cuisine.id,
             'name': cuisine.name,
