@@ -12,7 +12,17 @@ class Ingredient(models.Model):
 
     def __str__(self):
         return self.name
-
+    
+class Cuisine(models.Model):
+   name = models.CharField('Название кухни', max_length=100)
+   code = models.CharField('Код страны (2 буквы)', max_length=2)
+   map_id = models.CharField('Номер страны на карте', max_length=3)
+   lat = models.FloatField('Широта')
+   lng = models.FloatField('Долгота')
+ 
+   def __str__(self):
+       return self.name
+   
 class Recipe(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
@@ -23,6 +33,7 @@ class Recipe(models.Model):
     servings = models.PositiveIntegerField(default=1)
     created_at = models.DateTimeField(auto_now_add=True)
     author = models.ForeignKey(User, on_delete=models.CASCADE)
+    cuisine = models.ForeignKey(Cuisine, on_delete=models.SET_NULL, null=True, blank=True, related_name='recipes')
     category = models.ForeignKey(Category, on_delete=models.PROTECT)
     ingredients = models.ManyToManyField(Ingredient, through='RecipeIngredient')
 
@@ -67,3 +78,14 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.recipe.title}"
+
+class Message(models.Model):
+   sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
+   recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='received_messages')
+   recipe = models.ForeignKey(Recipe, on_delete=models.SET_NULL, null=True, blank=True, related_name='messages')
+   text = models.TextField('Текст')
+   created = models.DateTimeField(auto_now_add=True)
+   is_read = models.BooleanField('Прочитано', default=False)
+ 
+   def __str__(self):
+       return f'{self.sender} -> {self.recipient}: {self.text[:30]}'
